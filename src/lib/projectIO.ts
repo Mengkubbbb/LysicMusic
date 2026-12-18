@@ -1,4 +1,4 @@
-import type { Project, Section, StyleSettings } from '../types';
+import type { Project, Section, StyleSettings, SyllablePeak } from '../types';
 import { DEFAULT_STYLE } from './templates';
 import { getMedia, getProject, putAudio, putBackground, saveProject, type MediaRecord } from './db';
 import { makeId } from './id';
@@ -48,6 +48,14 @@ export function normalizeProject(raw: Partial<Project>): Project {
         bpm: raw.analysis.bpm ?? null,
         beats: raw.analysis.beats,
         vad: Array.isArray(raw.analysis.vad) ? raw.analysis.vad : [],
+        syllables: Array.isArray(raw.analysis.syllables)
+          ? raw.analysis.syllables
+              .filter((p): p is SyllablePeak => !!p && typeof p.time === 'number' && Number.isFinite(p.time))
+              .map((p) => ({
+                time: Math.max(0, p.time),
+                strength: typeof p.strength === 'number' && Number.isFinite(p.strength) ? Math.min(1, Math.max(0, p.strength)) : 0.5
+              }))
+          : [],
         analyzedAt: raw.analysis.analyzedAt ?? 0
       }
     : null;

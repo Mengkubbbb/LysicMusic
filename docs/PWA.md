@@ -6,7 +6,8 @@ Mobile-first PWA for making lyric videos on your phone. Import a song, paste or 
 
 - **Projects** – create, open, duplicate, delete, and export/import `.lsproj` project files (song, background and timings included). Autosave to IndexedDB with undo/redo.
 - **Lyrics editor** – paste or type lyrics, sections (Verse, Chorus, Bridge, Custom), split lines, reorder lines, set text and background colors.
-- **Sync studio** – sentence tap-sync and word tap-sync, manual start/end fields, nudge buttons, edge-drag and block-drag on the waveform timeline, pinch zoom, snap to beat, A/B loop, and rough auto-suggest timings from local audio analysis.
+- **Auto-fit lyrics (no AI)** – the audio analysis finds syllable-like energy pulses in the vocal range. The app then lines up the syllables of your lyric text with those pulses, in order, and sets line and word timings. It skips pulses with no lyric (intros, instrumentals) by dynamic programming. It does not guess words: you paste or type the lyrics, and you review the result by ear.
+- **Sync studio** – sentence tap-sync and word tap-sync, manual start/end fields, nudge buttons, edge-drag and block-drag on the waveform timeline, pinch zoom, snap to beat, A/B loop, auto-fit, and a rough spread for unsynced lines.
 - **Local analysis** – waveform peaks, spectral-flux tempo/beat grid and energy-based vocal activity. This is signal analysis only; it does not recognise sung words.
 - **Style studio** – aspect ratio (9:16, 16:9, 1:1), bundled fonts, weights, animation and transition, text/highlight colors, solid/gradient/image/video backgrounds with blur and opacity.
 - **Live preview** – the same renderer (`src/export/render.ts`) draws the live preview and both export pipelines.
@@ -53,7 +54,8 @@ Video backgrounds export slower than images or gradients because every video fra
 
 ## Limitations
 
-- Beat/VAD analysis and auto-suggest timings are rough aids, not speech recognition. Always review timings by ear.
+- Beat/VAD analysis, auto-fit and the rough spread are signal-processing aids, not speech or word recognition. Auto-fit cannot write the lyrics for you, and its syllable counts are spelling-based estimates. Always review timings by ear.
+- Auto-fit needs the new vocal pulse data in the audio analysis. Projects analyzed by an older version must be analyzed again on the Lyrics tab.
 - AAC encoding depends on the browser/OS codec support; when AAC is not available the MP4 contains Opus audio. Most modern players and browsers play it, some older editors may not.
 - Faces, scene cuts and lip motion are not detected; this is a lyric and beat sync tool, not a lip-sync video generator.
 - Data is stored per browser/device in IndexedDB. Clearing site data deletes projects, so export `.lsproj` files for backups.

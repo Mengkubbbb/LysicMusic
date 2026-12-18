@@ -11,6 +11,7 @@ import {
   Repeat,
   Sparkles,
   Type,
+  WandSparkles,
   X
 } from 'lucide-react';
 import type { LyricLine, Section, Word } from '../types';
@@ -26,6 +27,7 @@ import {
   setSyncMode
 } from '../lib/projectOps';
 import { suggestTimings } from '../lib/timing';
+import { autoFitLyrics, type AutoFitResult } from '../lib/autoFit';
 import { useEditor } from '../store/editorStore';
 import { toast } from '../store/toastStore';
 import { PreviewCanvas } from '../components/PreviewCanvas';
@@ -364,6 +366,32 @@ export function SyncPanel({ viewportHeight }: { viewportHeight: number }) {
     setLoop({ loopA: a, loopB: t, loopEnabled: true });
   };
 
+  const handleAutoFit = (overwrite: boolean) => {
+    if (!project.analysis) {
+      toast.info('Analyze the song first (Lyrics tab → Song → Analyze audio).');
+      return;
+    }
+    if (!project.analysis.syllables || project.analysis.syllables.length === 0) {
+      toast.info('No vocal pulses found. Analyze the song again on the Lyrics tab, then try again.');
+      return;
+    }
+    let result: AutoFitResult = { lines: 0, words: 0, syllables: 0, pulses: 0 };
+    update((d) => {
+      result = autoFitLyrics(d, { overwrite });
+    });
+    if (result.lines === 0) {
+      toast.info(
+        overwrite
+          ? 'Add lyrics first.'
+          : 'No unsynced lines left. Use “Fit all lines” to replace existing timings.'
+      );
+      return;
+    }
+    toast.success(
+      `Fitted ${result.lines} ${result.lines === 1 ? 'line' : 'lines'} to ${result.pulses} vocal pulses. Play it back and adjust by ear.`
+    );
+  };
+
   const handleSuggest = (overwrite: boolean) => {
     if (!project.analysis) {
       toast.info('Analyze the song first (Lyrics tab → Song → Analyze audio).');
@@ -644,26 +672,54 @@ export function SyncPanel({ viewportHeight }: { viewportHeight: number }) {
         )}
       </Panel>
 
-      {/* Local auto-assist */}
+      {/* Local automatic fit (signal analysis only) */}
       <Panel
-        title="Auto-assist (optional)"
-        icon={<Sparkles size={17} />}
-        subtitle="Rough timing from audio energy and beat detection. Not speech recognition. Always review by ear."
+        title="Auto-fit lyrics to the song"
+        icon={<WandSparkles size={17} />}
+        subtitle="Lines up the syllables of your lyric text with vocal pulses found in the audio. No AI and no speech recognition: the words come from you, the app sets the line and word timings. Always review by ear."
       >
         {!project.analysis ? (
           <p className="text-xs leading-relaxed text-amber-300/90">
-            No audio analysis yet. Analyze the song on the Lyrics tab to unlock suggestions.
+            No audio analysis yet. Analyze the song on the Lyrics tab to unlock auto-fit.
           </p>
         ) : (
-          <div className="grid gap-2 sm:grid-cols-2">
-            <Button onClick={() => handleSuggest(false)} disabled={entries.length === 0}>
-              <Sparkles size={15} />
-              Suggest for unsynced lines
-            </Button>
-            <Button variant="secondary" onClick={() => handleSuggest(true)} disabled={entries.length === 0}>
-              <Sparkles size={15} />
-              Suggest for all lines
-            </Button>
+          <div className="space-y-2.5">
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Button onClick={() => handleAutoFit(false)} disabled={entries.length === 0}>
+                <WandSparkles size={15} />
+                Fit unsynced lines
+              </Button>
+              <Button variant="secondary" onClick={() => handleAutoFit(true)} disabled={entries.length === 0}>
+                <WandSparkles size={15} />
+                Fit all lines
+              </Button>
+            </div>
+            {!project.analysis.syllables?.length && (
+              <p className="text-[11px] leading-snug text-amber-300/90">
+                This song was analyzed before vocal pulse detection was added. Analyze it again on the Lyrics tab.
+              </p>
+            )}
+            <div className="flex flex-wrap items-center gap-1.5 border-t border-white/[0.06] pt-2">
+              <span className="mr-auto text-[11px] text-slate-500">Rough spread without syllable match:</span>
+              <button
+                type="button"
+                onClick={() => handleSuggest(false)}
+                disabled={entries.length === 0}
+                className="h-9 rounded-lg border border-white/10 bg-ink-800 px-2.5 text-[11px] font-semibold text-slate-300 active:scale-95 disabled:opacity-35"
+              >
+                <Sparkles size={12} className="mr-1 inline" />
+                Unsynced
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSuggest(true)}
+                disabled={entries.length === 0}
+                className="h-9 rounded-lg border border-white/10 bg-ink-800 px-2.5 text-[11px] font-semibold text-slate-300 active:scale-95 disabled:opacity-35"
+              >
+                <Sparkles size={12} className="mr-1 inline" />
+                All
+              </button>
+            </div>
           </div>
         )}
       </Panel>

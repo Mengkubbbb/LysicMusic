@@ -1,4 +1,4 @@
-import type { AudioAnalysis } from '../types';
+import type { AudioAnalysis, SyllablePeak } from '../types';
 
 export interface AnalysisResult extends AudioAnalysis {}
 
@@ -8,6 +8,7 @@ interface WorkerResult {
   bpm: number | null;
   beats: number[];
   vad: { start: number; end: number }[];
+  syllables?: SyllablePeak[];
   analyzedAt: number;
 }
 

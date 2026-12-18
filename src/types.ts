@@ -68,6 +68,14 @@ export interface VadSegment {
   end: number;
 }
 
+/** A syllable-like energy pulse found in the vocal frequency band. Signal analysis only, no AI. */
+export interface SyllablePeak {
+  /** Onset time in seconds. */
+  time: number;
+  /** Relative strength, 0..1. */
+  strength: number;
+}
+
 export interface AudioAnalysis {
   duration: number;
   waveform: number[];
@@ -75,6 +83,8 @@ export interface AudioAnalysis {
   bpm: number | null;
   beats: number[];
   vad: VadSegment[];
+  /** Vocal-band syllable pulses, sorted by time. Missing in projects analyzed by older versions. */
+  syllables?: SyllablePeak[];
   analyzedAt: number;
 }
 

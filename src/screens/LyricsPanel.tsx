@@ -253,7 +253,7 @@ export function LyricsPanel() {
                 <div className="flex items-center justify-between text-xs text-slate-200">
                   <span className="inline-flex items-center gap-1.5">
                     <Loader2 size={13} className="animate-spin text-accent-cyan" />
-                    Analyzing waveform, beats and activity…
+                    Analyzing waveform, beats, activity and vocal pulses…
                   </span>
                   <span className="font-mono text-[11px] text-slate-400">{Math.round(analysisProgress * 100)}%</span>
                 </div>
@@ -292,6 +292,13 @@ export function LyricsPanel() {
                 <span className="rounded-full border border-white/[0.08] bg-ink-900/70 px-2.5 py-1 text-slate-300">
                   ~{formatTime(activeSeconds)} active audio
                 </span>
+                <button
+                  type="button"
+                  onClick={() => void runProjectAnalysis(project.id)}
+                  className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-ink-800 px-2.5 py-1 text-slate-300 transition active:scale-95"
+                >
+                  <RefreshCw size={11} /> Re-analyze
+                </button>
               </div>
             )}
             {!analysis && analysisStatus === 'idle' && (

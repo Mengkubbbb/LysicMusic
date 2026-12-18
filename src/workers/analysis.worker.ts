@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+import { detectSyllables } from '../lib/syllableDetect';
 /**
  * Local audio analysis worker.
  * Input: mono PCM (Float32Array) + sample rate. No network, no AI service.
@@ -14,7 +15,7 @@ interface AnalyzeRequest {
 
 type AnalyzeResponse =
   | { id: number; type: 'progress'; progress: number }
-  | { id: number; type: 'result'; result: { waveform: number[]; waveformRate: number; bpm: number | null; beats: number[]; vad: { start: number; end: number }[]; analyzedAt: number } }
+  | { id: number; type: 'result'; result: { waveform: number[]; waveformRate: number; bpm: number | null; beats: number[]; vad: { start: number; end: number }[]; syllables: { time: number; strength: number }[]; analyzedAt: number } }
   | { id: number; type: 'error'; message: string };
 
 const ctx = self as unknown as DedicatedWorkerGlobalScope;
@@ -318,6 +319,9 @@ ctx.onmessage = (event: MessageEvent<AnalyzeRequest>) => {
     post({ id, type: 'progress', progress: 0.86 });
 
     const vad = detectActivity(mono, sampleRate, duration);
+    post({ id, type: 'progress', progress: 0.92 });
+
+    const syllables = detectSyllables(mono, sampleRate, duration);
     post({ id, type: 'progress', progress: 0.98 });
 
     post({
@@ -329,6 +333,7 @@ ctx.onmessage = (event: MessageEvent<AnalyzeRequest>) => {
         bpm: tempo.bpm,
         beats: tempo.beats,
         vad,
+        syllables,
         analyzedAt: Date.now()
       }
     });
