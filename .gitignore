@@ -1,0 +1,10 @@
+node_modules
+dist
+*.tsbuildinfo
+dist-ssr
+*.local
+.DS_Store
+public/ffmpeg
+dev-dist
+.e2e
+.qa
